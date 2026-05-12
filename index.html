@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0a0814">
+  <title>Olympus — Goden van Griekenland &amp; Rome</title>
+  <style>
+    :root {
+      --gold: #c9a84c;
+      --gold-light: #e8d08a;
+      --gold-dim: #8a6f35;
+      --bg-deep: #0a0814;
+      --bg-card: #12101f;
+      --bg-card2: #1a1730;
+      --bg-modal: #0e0c1a;
+      --text: #e8e0d0;
+      --text-dim: #9a8f7a;
+      --text-faint: #5a5060;
+      --border: #2a2540;
+      --border-gold: rgba(201,168,76,0.25);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bot: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html { font-size: 16px; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg-deep);
+      color: var(--text);
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      padding: calc(var(--safe-top) + 16px) 20px 0;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 120% at 50% -20%, rgba(201,168,76,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .header-ornament {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .header-ornament span {
+      height: 1px;
+      width: 50px;
+      background: linear-gradient(90deg, transparent, var(--gold-dim));
+    }
+    .header-ornament span:last-child {
+      background: linear-gradient(90deg, var(--gold-dim), transparent);
+    }
+    .header-ornament .diamond {
+      width: 6px;
+      height: 6px;
+      background: var(--gold);
+      transform: rotate(45deg);
+    }
+    .header h1 {
+      font-size: clamp(26px, 7vw, 34px);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 50%, var(--gold-dim) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.1;
+    }
+    .header h1 .subtitle-greek {
+      display: block;
+      font-size: 0.45em;
+      letter-spacing: 0.2em;
+      font-weight: 400;
+      opacity: 0.7;
+      margin-bottom: 2px;
+    }
+    .header-desc {
+      font-size: 13px;
+      color: var(--text-dim);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    /* ── FILTER BAR ── */
+    .filter-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      padding: 12px 16px;
+      background: linear-gradient(to bottom, var(--bg-deep) 70%, transparent);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 4px;
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      flex-shrink: 0;
+      padding: 7px 16px;
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .filter-chip.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #1a1400;
+      font-weight: 600;
+    }
+    .filter-chip:not(.active):active {
+      background: var(--bg-card2);
+    }
+
+    /* ── SEARCH ── */
+    .search-wrap {
+      padding: 0 16px 12px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 11px 16px 11px 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235a5060' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: 14px center;
+    }
+    .search-input::placeholder { color: var(--text-faint); }
+    .search-input:focus { border-color: var(--gold-dim); }
+
+    /* ── GRID ── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      padding: 0 12px calc(var(--safe-bot) + 24px);
+    }
+
+    /* ── CARD ── */
+    .card {
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.2s;
+      position: relative;
+    }
+    .card:active { transform: scale(0.97); }
+    .card-img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3/4;
+      overflow: hidden;
+      background: var(--bg-card2);
+    }
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      transition: transform 0.4s;
+    }
+    .card:active .card-img-wrap img { transform: scale(1.04); }
+    .card-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .card-fallback .symbol { font-size: 52px; }
+    .card-fallback .fb-name { font-size: 11px; color: var(--text-faint); letter-spacing: 0.1em; }
+    .card-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(10,8,20,0.95) 0%, rgba(10,8,20,0.4) 50%, transparent 100%);
+    }
+    .card-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 3px 8px;
+      border-radius: 100px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border-gold);
+      background: rgba(10,8,20,0.6);
+      color: var(--gold);
+    }
+    .card-body {
+      padding: 10px 12px 12px;
+    }
+    .card-names {
+      margin-bottom: 4px;
+    }
+    .card-names .greek-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+    .card-names .roman-name {
+      font-size: 11px;
+      color: var(--gold);
+      font-weight: 500;
+      letter-spacing: 0.06em;
+    }
+    .card-domain {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty {
+      grid-column: 1/-1;
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-faint);
+      font-size: 14px;
+    }
+    .empty .empty-icon { font-size: 40px; margin-bottom: 12px; }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 101;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      opacity: 0;
+      transform: translateY(40px);
+      pointer-events: none;
+      transition: opacity 0.3s, transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      padding: calc(var(--safe-top) + 8px) 0 calc(var(--safe-bot) + 20px);
+    }
+    .modal.open {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: all;
+    }
+    .modal-card {
+      margin: 0 12px;
+      border-radius: 24px;
+      background: var(--bg-modal);
+      border: 1px solid var(--border-gold);
+      overflow: hidden;
+    }
+    .modal-hero {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: var(--bg-card2);
+      overflow: hidden;
+    }
+    .modal-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+    }
+    .modal-hero-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .modal-hero-fallback .symbol { font-size: 80px; }
+    .modal-hero-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, var(--bg-modal) 0%, rgba(14,12,26,0.5) 40%, transparent 100%);
+    }
+    .modal-painting-credit {
+      position: absolute;
+      bottom: 8px;
+      left: 12px;
+      right: 50px;
+      font-size: 10px;
+      color: rgba(232,224,208,0.5);
+      font-style: italic;
+    }
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: white;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .modal-content {
+      padding: 20px 20px 8px;
+    }
+    .modal-header {
+      margin-bottom: 16px;
+    }
+    .modal-symbol {
+      font-size: 28px;
+      margin-bottom: 6px;
+    }
+    .modal-names {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .modal-names .greek {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1;
+      background: linear-gradient(135deg, #fff 0%, #d8cfc0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .modal-names .slash {
+      color: var(--text-faint);
+      font-size: 20px;
+      -webkit-text-fill-color: var(--text-faint);
+    }
+    .modal-names .roman {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--gold);
+      -webkit-text-fill-color: var(--gold);
+    }
+    .modal-tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .modal-tag {
+      padding: 4px 12px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 500;
+      background: rgba(201,168,76,0.1);
+      border: 1px solid var(--border-gold);
+      color: var(--gold);
+    }
+
+    /* ── SECTION ── */
+    .modal-section {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .modal-section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      margin-bottom: 10px;
+    }
+    .modal-section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .modal-story {
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: var(--text);
+    }
+
+    /* ── WORD CARDS ── */
+    .word-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .word-card {
+      background: var(--bg-card2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .word-card .word {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+    .word-card .meaning {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-dim);
+    }
+
+    /* ── ATTRIBUTES TABLE ── */
+    .attrs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .attr-item {
+      background: var(--bg-card2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .attr-label {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+    .attr-value {
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    /* ── SCROLL HINT ── */
+    .scroll-hint {
+      text-align: center;
+      padding: 20px;
+      color: var(--text-faint);
+      font-size: 12px;
+    }
+
+    /* ── COUNT BAR ── */
+    .count-bar {
+      padding: 0 16px 10px;
+      font-size: 12px;
+      color: var(--text-faint);
+    }
+
+    /* animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card { animation: fadeIn 0.35s ease both; }
+    .card:nth-child(1) { animation-delay: 0.02s; }
+    .card:nth-child(2) { animation-delay: 0.06s; }
+    .card:nth-child(3) { animation-delay: 0.10s; }
+    .card:nth-child(4) { animation-delay: 0.14s; }
+    .card:nth-child(5) { animation-delay: 0.18s; }
+    .card:nth-child(6) { animation-delay: 0.22s; }
+    .card:nth-child(7) { animation-delay: 0.26s; }
+    .card:nth-child(8) { animation-delay: 0.30s; }
+    .card:nth-child(9) { animation-delay: 0.34s; }
+    .card:nth-child(10) { animation-delay: 0.38s; }
+    .card:nth-child(11) { animation-delay: 0.42s; }
+    .card:nth-child(12) { animation-delay: 0.46s; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-ornament">
+    <span></span>
+    <div class="diamond"></div>
+    <span></span>
+  </div>
+  <h1>
+    <span class="subtitle-greek">ΘΕΟΊ · DEI</span>
+    Olympus
+  </h1>
+  <p class="header-desc">Griekse &amp; Romeinse goden — hun verhalen, betekenis &amp; nalatenschap</p>
+</div>
+
+<div class="search-wrap" style="padding-top:16px">
+  <input class="search-input" type="search" placeholder="Zoek op naam of domein…" id="searchInput" autocomplete="off">
+</div>
+
+<div class="filter-wrap">
+  <div class="filter-bar" id="filterBar">
+    <button class="filter-chip active" data-filter="all">Alle goden</button>
+    <button class="filter-chip" data-filter="olympiërs">Olympiërs</button>
+    <button class="filter-chip" data-filter="liefde">Liefde</button>
+    <button class="filter-chip" data-filter="oorlog">Oorlog</button>
+    <button class="filter-chip" data-filter="natuur">Natuur</button>
+    <button class="filter-chip" data-filter="kennis">Kennis</button>
+    <button class="filter-chip" data-filter="onderwereld">Onderwereld</button>
+  </div>
+</div>
+
+<div class="count-bar" id="countBar"></div>
+
+<div class="grid" id="grid"></div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="modal-card" id="modalCard"></div>
+</div>
+
+<script>
+const GODS = [
+  {
+    greek: 'Zeus',
+    roman: 'Jupiter',
+    symbol: '⚡',
+    domain: 'Hemel · Bliksem · Koninklijk gezag',
+    tags: ['olympiërs', 'macht', 'natuur'],
+    attrs: { Attribuut: 'Bliksemschicht', Heilig dier: 'Adelaar', Heilige boom: 'Eik', Woonplaats: 'Olympus' },
+    painting: 'Jean-Auguste-Dominique Ingres — Jupiter et Thétis (1811)',
+    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Jupiter_and_Thetis%2C_by_Jean_Auguste_Dominique_Ingres%2C_from_C2RMF_retouched.jpg/800px-Jupiter_and_Thetis%2C_by_Jean_Auguste_Dominique_Ingres%2C_from_C2RMF_retouched.jpg',
+    story: 'Cronus, de heerser der Titanen, wist dat één van zijn kinderen hem zou onttronen. Uit angst verslond hij zijn nakomelingen bij de geboorte. Zijn vrouw Rhea, wanhopig, verborg haar jongste — Zeus — op Kreta en gaf Cronus een in doeken gewikkelde steen. Zeus groeide op, dwong Cronus de andere Olympiërs terug op te geven en leidde hen in de tienjarige Titanomachie. Na de overwinning verdeelden de drie broers de wereld: Zeus nam de hemel, Poseidon de zee, Hades de onderwereld. Als oppergod heerste Zeus over recht en orde, maar zijn liefdesleven — vol intrigues met godinnen en stervelingen — bracht eindeloos drama over de Olympus.',
+    words: [
+      { word: 'Joviaal', meaning: 'Vrolijk en goed gehumeurd. Afgeleid van Jove (Jovis), een andere naam voor Jupiter; in de astrologie werden mensen geboren onder Jupiter-invloed als opgewekt en royaal beschouwd.' },
+      { word: 'Jeudi / Jueves', meaning: 'Donderdag in het Frans en Spaans — Jovis dies, "dag van Jupiter". Het Engelse Thursday verwijst naar de Germaanse evenknie Thor.' },
+      { word: 'Jovian', meaning: 'In de astronomie: betrekking hebbend op Jupiter of de gasreuzen die erop lijken (Jovian planets).' }
+    ]
+  },
+  {
+    greek: 'Hera',
+    roman: 'Juno',
+    symbol: '👑',
+    domain: 'Huwelijk · Vrouwen · Moederschap',
+    tags: ['olympiërs', 'liefde', 'macht'],
+    attrs: { Attribuut: 'Diadeem & scepter', 'Heilig dier': 'Pauw & koekoek', 'Heilige boom': 'Granaatappel', Woonplaats: 'Olympus' },
+    painting: 'James Barry — Juno receives the Cestus from Venus (ca. 1800)',
+    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Barker_The_Goddess_Juno.jpg/800px-Barker_The_Goddess_Juno.jpg',
+    story: 'Hera was de waardige maar wraakzuchtige koningin van Olympus en de wettige vrouw van Zeus — haar eigen broer. Zijn eindeloze ontrouw dreef haar tot extremen. Haar beroemdste slachtoffer was Heracles (Hercules), de onwettige zoon van Zeus en de sterfelijke Alcmene. Hera zond twee slangen naar zijn wieg; de baby Heracles wurgde ze speels. Later maakte ze hem in een waanzinnige razernij die hem ertoe bracht zijn eigen vrouw en kinderen te doden. Als boetedoening — en op Hera's aandringen — legde Heracles de Twaalf Werken af. Achter elke taak stak haar hand: ze stuurde het Nemeïsche Leeuw, het Lernaeïsche monster en tientallen andere gevaren op haar pad.',
+    words: [
+      { word: 'Juni', meaning: 'De zesde maand is vernoemd naar Juno, de Romeinse Hera, als godin van huwelijk en vruchtbaarheid traditioneel de gelukkigste maand om te trouwen.' },
+      { word: 'Juno (NASA)', meaning: 'De ruimtesonde die Jupiter omcirkelt draagt de naam Juno — passend, want ze bespiedt haar ontrouwe echtgenoot van dichtbij.' },
+      { word: 'Heraion', meaning: 'Aanduiding voor een aan Hera gewijd heiligdom; de Griekse term leeft voort in academische en religieuze contexten.' }
+    ]
+  },
+  {
+    greek: 'Poseidon',
+    roman: 'Neptunus',
+    symbol: '🔱',
+    domain: 'Zee · Aardbevingen · Paarden',
+    tags: ['olympiërs', 'natuur'],
+    attrs: { Attribuut: 'Drietand', 'Heilig dier': 'Paard & dolfijn', 'Heilige boom': 'Den', Woonplaats: 'De diepzee' },
+    painting: 'Peter Paul Rubens — Neptune calming the Waves (ca. 1635)',
+    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Rubens_neptune.jpg/800px-Rubens_neptune.jpg',
+    story: 'Poseidon en Athena streden om het beschermheerschap van de mooiste stad in Griekenland. De inwoners zouden het geschenk van de winnaar kiezen. Poseidon sloeg met zijn drietand op de Akropolisheuvel en deed een zoute bron ontspringen — machtig, maar niet bruikbaar. Athena plantte een olijfboom: bron van voedsel, olie en hout. De inwoners kozen Athena en noemden hun stad Athene. Poseidons vernedering was diep; zijn woede uitte zich in stormen, aardbevingen en het vervolgen van Odysseus gedurende tien jaar na de val van Troje — omdat Odysseus zijn zoon, de Cycloop Polyphemus, had verblind.',
+    words: [
+      { word: 'Neptunus (planeet)', meaning: 'De achtste planeet is vernoemd naar de Romeinse zeegod vanwege zijn diepblauwe kleur.' },
+      { word: 'Neptunium', meaning: 'Element 93 op het periodiek systeem, vernoemd naar de planeet Neptunus (die volgt op Uranus, zoals Neptunus op Uranus staat).' },
+      { word: 'Poseidon (duikboot)', meaning: 'De naam wordt veelvuldig gebruikt voor onderzeeërs en maritieme operaties, als eerbetoon aan de heerser der zeeën.' }
+    ]
+  },
+  {
+    greek: 'Demeter',
+    roman: 'Ceres',
+    symbol: '🌾',
+    domain: 'Landbouw · Oogst · Seizoenen',
+    tags: ['olympiërs', 'natuur'],
+    attrs: { Attribuut: 'Korenaren & sikkel', 'Heilig dier': 'Slang & varken', 'Heilige boom': 'Graan', Woonplaats: 'Olympus & aarde' },
+    painting: 'Antoine Watteau — Ceres (Summer) (ca. 1717)',
+    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Ceres_%28Summer%29_by_Antoine_Watteau.jpg/800px-Ceres_%28Summer%29_by_Antoine_Watteau.jpg',
+    story: 'Hades ontvoerde Persephone, de dochter van Demeter, naar de onderwereld. Verpletterd door verdriet zwerf Demeter over de aarde en liet niets meer groeien. De oogst mislukte, mensen stierven van honger, de goden misten hun offers. Zeus greep in en beval Hades zijn bruid terug te sturen — maar Persephone had zes granaatappelzaden gegeten in de onderwereld. Wie van het voedsel der doden eet, is er eeuwig aan gebonden. Het compromis: zes maanden per jaar verblijft Persephone bij Hades (herfst en winter, als Demeter treurt en de aarde koud wordt), de overige maanden is ze op aarde (lente en zomer). Zo verklaren de Grieken de seizoenen.',
+    words: [
+      { word: 'Cereal', meaning: 'Ontbijtgranen en graanproducten dragen de naam Ceres, de Romeinse godin van de oogst en het graan (Latijn: cerealis).' },
+      { word: 'Demeterbewegingen', meaning: 'Biologisch-dynamische landbouw refereert aan Demeter; het certificeringsmerk "Demeter" voor biodynamische producten draagt haar naam.' },
+      { word: 'Eleusinische mysteriën', meaning: 'De geheime inwijdingsriten gewijd aan Demeter en Persephone in Eleusis beïnvloedden ideeën over leven na de dood tot in de Renaissance.' }
+    ]
+  },
+  {
+    greek: 'Athena',
+    roman: 'Minerva',
+    symbol: '🦉',
+    domain: 'Wijsheid · Strategie · Handwerk',
+    tags: ['olympiërs', 'kennis'],
+    attrs: { Attribuut: 'Helm, schild & speer', 'Heilig dier': 'Uil', 'Heilige boom': 'Olijf', Woonplaats: 'Olympus' },
+    painting: 'Rembrandt van Rijn — Pallas Athene (ca. 1657)',
+    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Rembrandt_Harmensz._van_Rijn_-_Pallas_Athena_-_Google_Art_Project.jpg/800px-Rembrandt_Harmensz._van_Rijn_-_Pallas_Athena_-_Google_Art_Project.jpg',
+    story: 'Een orakel had voorspeld dat de tweede kind van Zeus machtiger zou zijn dan de vader. Toen Metis (godin van wijsheid) zwanger bleek, verslond Zeus haar — hij hoopte de profetie zo te ontlopen. Maar Metis bleef in zijn hoofd hameren en smeden. Zeus kreeg ondraaglijke hoofdpijn. Hephaestus (of Prometheus, naar gelang de bron) splijtte zijn schedel met een bijl — en Athena sprong tevoorschijn, volledig wapenuitgerust, met een oorlogskreet. Ze belichaamde niet blind geweld zoals haar halfbroer Ares, maar strategisch, beschavend oorlogvoeren. Haar favoriete beschermeling was de listige Odysseus.',
+    words: [
+      { word: 'Atheneum', meaning: 'School voor hoger onderwijs, vernoemd naar het Athenaeum in Rome: een door keizer Hadrianus gesticht instituut gewijd aan Athena (Minerva).' },
+      { word: 'Mineraal / Mineralogie', meaning: 'De wetenschap van mineralen is vernoemd naar Minerva als patrones van ambacht en wetenschap.' },
+      { word: 'Palladian(isme)', meaning: 'De klassieke bouwstijl van Palladio refereert aan Pallas (Athena); haar beeld siert talloze overheidsgebouwen als symbool van rechtvaardig bestuur.' }
+    ]
+  },
+  {
+    greek: 'Apollo',
+    roman: 'Apollo',
+    symbol: '☀️',
+    domain: 'Zon · Muziek · Poëzie · Profetie · Geneeskunde',
+    tags: ['olympiërs', 'kennis', 'natuur'],
+    attrs: { Attribuut: 'Lier & zilveren boog', 'Heilig dier': 'Zwaan & raaf', 'Heilige boom': 'Laurier', Woonplaats: 'Olympus & Delphi' },
+    painting: 'Charles Meynier — Apollo, God of Light (ca. 1798)',
+    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Apollo_of_the_Belvedere.jpg/600px-Apollo_of_the_Belvedere.jpg',
+    story: 'Apollo werd verliefd op de nimf Daphne — maar Eros had hem getroffen met een gouden pijl van verlangen, en Daphne met een loden pijl van afkeer. Apollo achtervolgde haar onvermijdelijk. Net toen hij haar greep, riep Daphne tot haar vader, de riviergod Peneus: red me, verander mijn gedaante! Haar huid verhardde tot schors, haar armen werden takken, haar haren bladeren — ze veranderde in een laurierboom. Apollo omhelsde de boom en verkondigde de laurier zijn eeuwig heilig symbool. Voortaan kransen van laurier voor dichters, winnaars en keizers — een gebruik dat direct voortleeft in onze "lauwerkrans" en de "bachelor" (van het Latijn baccalaureus, laurierbes).',
+    words: [
+      { word: 'Apollo (NASA)', meaning: 'Het ruimtevaartprogramma dat de mens naar de maan bracht droeg Apollos naam als god van licht en rede.' },
+      { word: 'Apotheose', meaning: 'Verheffing tot goddelijke status, van Grieks apotheosis — rechtstreeks verbonden met Apollo als het ideaal van goddelijke volmaaktheid.' },
+      { word: 'Apollinisch', meaning: 'Nietzsche stelde het apollinisch principe (orde, ratio, schoonheid) tegenover het dionysisch (chaos, roes). Beide begrippen zijn onmisbaar in kunst- en cultuurfilosofie.' },
+      { word: 'Baccalaureus', meaning: 'Academische graad, van baccalaureus (laurierbes) — de laurier van Apollo, die aan meesters en winnaars werd gegeven.' }
+    ]
+  },
+  {
+    greek: 'Artemis',
+    roman: 'Diana',
+    symbol: '🌙',
+    domain: 'Maan · Jacht · Wilde natuur · Maagdelijkheid',
+    tags: ['olympiërs', 'natuur'],
+    attrs: { Attribuut: 'Gouden boog & pijlenkoker', 'Heilig dier': 'Hert & beer', 'Heilige boom': 'Cipres', Woonplaats: 'Woud & Olympus' },
+    painting: 'School van Fontainebleau — Diane chasseresse (ca. 1550)',
+    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Diane_de_Versailles_Leochares.jpg/600px-Diane_de_Versailles_Leochares.jpg',
+    story: 'De jager Actaeon dwaalde door het woud en stootte onverhoeds op een verborgen dal waar Artemis en haar nimfen naakt baadden. Artemis, godin van maagdelijkheid, ontbrandde in woede. Ze hoefde geen pijl te verspillen: ze sprenkelde het badwater over Actaeon en veranderde hem ogenblikkelijk in een hert. Zijn eigen jachthonden — vijftig trouwe beesten die hij zelf had grootgebracht — roken het wild, herkenden hun meester niet en scheuerden hem aan stukken. Actaeons hulpende metgezellen zochten hem tevergeefs. Dit verhaal waarschuwde de Grieken: godinnen kijken is dodelijk. Zelfs onopzettelijke ontheiliging wordt bestraft.',
+    words: [
+      { word: 'Diana (naam)', meaning: 'Een van de meest verspreide vrouwennamen in de westerse wereld, direct afgeleid van de Romeinse godin.' },
+      { word: 'Artemisia', meaning: 'Plantengenus (bijv. alsem, absintkruid) vernoemd naar Artemis; haar kruidengeneeskracht leefde voort in de botanie.' },
+      { word: 'Artemis (NASA)', meaning: 'Het huidige maanprogramma van NASA heet Artemis — de tweelingzus van Apollo, passend als opvolgster van het Apollo-programma.' }
+    ]
+  },
+  {
+    greek: 'Ares',
+    roman: 'Mars',
+    symbol: '⚔️',
+    domain: 'Oorlog · Geweld · Moed',
+    tags: ['olympiërs', 'oorlog'],
+    attrs: { Attribuut: 'Speer & schild', 'Heilig dier': 'Wolf & specht', 'Heilige boom': 'Eik', Woonplaats: 'Olympus & slagveld' },
+    painting: 'Diego Velázquez — Marte (Mars) (ca. 1638)',
+    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Diego_Vel%C3%A1zquez_-_Mars_-_Prado.jpg/600px-Diego_Vel%C3%A1zquez_-_Mars_-_Prado.jpg',
+    story: 'Ares en Aphrodite hadden een geheime affaire — een open geheim op Olympus. Hephaestus, de verminkte smid en wettige echtgenoot van Aphrodite, vernam het via de alziende zon-god Helios. In zijn smidse smeedde hij een net zo fijn als spinrag maar sterker dan ijzer. Dit spreidde hij over het bed. Die nacht vielen de minnaars in de val: gevangen, naakt, voor het oog van alle goden die Hephaestus had uitgenodigd. De mannelijke goden lachten luid; de godinnen bleven discreet weg. Poseidon bemiddelde, Ares moest schadevergoeding betalen. Velázquez schilderde hem later als een vermoeide, wat treurige soldaat met helm — alsof hij wist dat zelfs de oorlogsgod soms verliest.',
+    words: [
+      { word: 'Maart', meaning: 'De derde maand is vernoemd naar Mars, want in de Romeinse kalender opende de lente het krijgsseizoen.' },
+      { word: 'Martial', meaning: 'Krijgskundig, militair van aard — martial arts, martial law, court-martial. Direct van het Latijn martialis (van Mars).' },
+      { word: 'Marsmannetje', meaning: 'De planeet Mars draagt zijn naam vanwege de roodachtige, bloed-gekleurde kleur. Inwoners van Mars heten consequent "Martianen".' },
+      { word: 'Marseille', meaning: 'Aanvankelijk Massalia, maar de Latijnse verbinding met Mars versterkte de naam; ook Marcello, Marco en Marcus komen van Mars.' }
+    ]
+  },
+  {
+    greek: 'Aphrodite',
+    roman: 'Venus',
+    symbol: '🌹',
+    domain: 'Liefde · Schoonheid · Begeerte · Vruchtbaarheid',
+    tags: ['olympiërs', 'liefde'],
+    attrs: { Attribuut: 'Gouden appel & duif', 'Heilig dier': 'Duif & zwaan', 'Heilige boom': 'Mirt & roos', Woonplaats: 'Olympus' },
+    painting: 'Sandro Botticelli — La nascita di Venere (ca. 1484–1486)',
+    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Sandro_Botticelli_-_La_nascita_di_Venere_-_Google_Art_Project_-_edited.jpg/1000px-Sandro_Botticelli_-_La_nascita_di_Venere_-_Google_Art_Project_-_edited.jpg',
+    story: 'Het Oordeel van Paris ontkende de Trojaanse Oorlog. Drie godinnen streden om de gouden appel "voor de mooiste": Hera bood macht, Athena wijsheid, Aphrodite de mooiste vrouw ter wereld. Paris koos Aphrodite. Die vrouw was Helena — helaas al getrouwd met de Spartaanse koning Menelaos. Paris ontvoerde (of verleidde) Helena naar Troje. Griekenland zond duizend schepen. Tien jaar lang woedde de oorlog. Duizenden stierven voor één belofte van de godin van de liefde. Haar geboorte was even dramatisch: ze rees op uit het schuim der zee waar het bloed van de gecastreerde Ouranos was gevallen — de liefde geboren uit pijn en geweld.',
+    words: [
+      { word: 'Venerisch', meaning: 'Geslachtsziekten heten seksueel overdraagbare aandoeningen, maar historisch "venerische ziekten" — van Venus, want ze werden via liefde overgedragen.' },
+      { word: 'Venus (planeet)', meaning: 'De helderste planeet aan onze hemel, met zachte gloed, vernoemd naar de godin van schoonheid.' },
+      { word: 'Afrodisiacum', meaning: 'Stof die seksueel verlangen opwekt — rechtstreeks van Aphrodite.' },
+      { word: 'Vrijdag', meaning: 'Veneris dies in het Latijn (vendredi in het Frans, viernes in het Spaans) = dag van Venus. Het Engelse Friday verwijst naar Frigg, de Germaanse equivalent.' }
+    ]
+  },
+  {
+    greek: 'Hephaestus',
+    roman: 'Vulcanus',
+    symbol: '🔥',
+    domain: 'Vuur · Smeedkunst · Technologie',
+    tags: ['olympiërs', 'kennis'],
+    attrs: { Attribuut: 'Hamer & tang', 'Heilig dier': 'Ezel & kraanvogel', 'Heilige boom': 'Vuur', Woonplaats: 'Olympus & Lemnos' },
+    painting: 'Diego Velázquez — La Fragua de Vulcano (1630)',
+    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/La_fragua_de_Vulcano_%28Vel%C3%A1zquez%29.jpg/900px-La_fragua_de_Vulcano_%28Vel%C3%A1zquez%29.jpg',
+    story: 'Hephaestus was de enige lelijke god op Olympus. Zijn moeder Hera was zo geschokt door zijn misvorming dat ze hem van de Olympus wierp — hij landde kreupel op Lemnos. Later wierp Zeus hem opnieuw bij een ruzie. Als wraak op Hera smeedde hij een gouden troon die haar gevangen hield zodra ze ging zitten. De goden smeekten hem terug te komen; Dionysus maakte hem dronken en bracht hem op een ezel terug. Zijn grootste creaties: het harnas van Achilles, de bliksemschichten van Zeus, de gevleugelde sandalen van Hermes, de automatische robots van goud die zijn smidse bedienden — de vroegste sciencefiction over kunstmatige intelligentie.',
+    words: [
+      { word: 'Vulkaan', meaning: 'Vulcanus\' smidse bevond zich onder de Etna of de eilanden Vulcano (bij Sicilië). De term "vulkaan" stamt direct van zijn naam.' },
+      { word: 'Vulcaniseren', meaning: 'Het proces om rubber hard te maken (uitgevonden door Charles Goodyear) werd naar Vulcanus vernoemd vanwege het gebruik van extreme hitte.' },
+      { word: 'Hephaistisch', meaning: 'In filosofie en kunsttheorie: het scheppende, technische, ambachtelijke aspect van creativiteit — tegengesteld aan het apollinisch esthetische.' }
+    ]
+  },
+  {
+    greek: 'Hermes',
+    roman: 'Mercurius',
+    symbol: '🪶',
+    domain: 'Boodschappers · Handel · Reizigers · Dieven',
+    tags: ['olympiërs', 'kennis'],
+    attrs: { Attribuut: 'Caduceus & gevleugelde hoed', 'Heilig dier': 'Schildpad & ram', 'Heilige boom': 'Olijf & aardbei', Woonplaats: 'Olympus (en overal)' },
+    painting: 'Hendrick Goltzius — Mercurius (ca. 1611)',
+    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Hermes_mercurius_trismegistus_siena_cathedral.jpg/600px-Hermes_mercurius_trismegistus_siena_cathedral.jpg',
+    story: 'Hermes was pas enkele uren oud toen hij zijn eerste misdaad beging. Hij glipte 's nachts uit zijn wieg en stal vijftig koeien van Apollo, die hij achteruit liet lopen om de sporen te verwarren. Toen Apollo hem ontdekte en voor Zeus bracht, speelde Hermes de onschuldige baby. Maar ter verzoenin toverde hij een lier te voorschijn: hij had de schaal van een schildpad bespannen met darmen — het eerste muziekinstrument. Apollo, verrukt door de klanken, vergaf alles en ruilde zijn kudde voor de lier. Zo werd Hermes de vinder van de lier en gods eigen boodschapper, die zielen naar de onderwereld leidde (psychopomp).',
+    words: [
+      { word: 'Hermetisch', meaning: 'Lucht- en waterdicht afgesloten. Van Hermes Trismegistus, de legendarische wijze (fusie van Hermes en de Egyptische Thoth), wiens geheime kennis "verzegeld" was.' },
+      { word: 'Mercuriaal', meaning: 'Onbestendig, snel van aard — zoals het vloeibare metaal kwik (Hg), dat zijn naam draagt naar de snelle god.' },
+      { word: 'Mercuur / Kwikzilver', meaning: 'Element 80 (Hg van Hydrargyrum) en de planeet Mercurius, de snelste in ons stelsel, vernoemd naar de vlugge boodschapper.' },
+      { word: 'Caduceus', meaning: 'De staf met twee slangen is een medisch symbool — hoewel dat technisch de staf van Asclepius is (één slang); de verwisseling is een eeuwenoude vergissing.' }
+    ]
+  },
+  {
+    greek: 'Dionysus',
+    roman: 'Bacchus',
+    symbol: '🍇',
+    domain: 'Wijn · Extase · Theater · Vruchtbaarheid',
+    tags: ['olympiërs', 'natuur'],
+    attrs: { Attribuut: 'Thyrsusstaf & wijnstok', 'Heilig dier': 'Luipaard & tijger', 'Heilige boom': 'Wijnstok & varen', Woonplaats: 'Overal & nergens' },
+    painting: 'Michelangelo Merisi da Caravaggio — Bacco (ca. 1595)',
+    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Michelangelo_Caravaggio_007.jpg/700px-Michelangelo_Caravaggio_007.jpg',
+    story: 'Dionysus werd tweemaal geboren. Zijn moeder Semele, verleid door Zeus, smeekte haar goddelijke minnaar zich in zijn ware gedaante te tonen. Zeus kon niet weigeren — zijn bliksemglorie verbrandde Semele ogenblikkelijk. Zeus redde de ongeboren Dionysus en naaide hem in zijn eigen dij. Zo werd Dionysus geboren: de tweemaal-geborene. Als volwassen god reisde hij over de hele wereld, onderwees de teelt van wijn, stichtte theater, en keerde terug naar Griekenland voor zijn definitieve erkenning. Zijn meest bekende mythe: de Maenaden, zijn vrouwelijke volgelingen in razende extase, verscheurden de zanger Orpheus met blote handen toen hij hun rituelen verstoorde.',
+    words: [
+      { word: 'Bacchanalisch', meaning: 'Wild, uitbundig feestend — van Bacchanalia, de Romeinse feesten ter ere van Bacchus, beruchte om hun losbandigheid.' },
+      { word: 'Dionysisch', meaning: 'Nietzsche\'s term voor het irrationele, instinctieve, creatieve — tegenover het apollinische. Essentieel in kunst- en cultuurfilosofie.' },
+      { word: 'Theater', meaning: 'Het Griekse theater ontstond uit Dionysus-feesten (Dionysia); de eerste toneelspelen waren religieuze rituelen voor hem.' },
+      { word: 'Orgasme / Orgie', meaning: 'Beide woorden stammen af van de Griekse orgía — de geheime religieuze rituelen van Dionysus (later ook gebruikt voor seksuele bacchanalen).' }
+    ]
+  },
+  {
+    greek: 'Hades',
+    roman: 'Pluto',
+    symbol: '💀',
+    domain: 'Onderwereld · Doden · Rijkdom',
+    tags: ['onderwereld', 'macht'],
+    attrs: { Attribuut: 'Helm der onzichtbaarheid', 'Heilig dier': 'Cerberus & slang', 'Heilige boom': 'Cipres & narcis', Woonplaats: 'De onderwereld' },
+    painting: 'Gian Lorenzo Bernini — Ratto di Proserpina (sculptuur, 1621–1622)',
+    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Rapto_de_Proserpina_%28Bernini%29.jpg/600px-Rapto_de_Proserpina_%28Bernini%29.jpg',
+    story: 'Hades, de oudste broer van Zeus, regeerde over het rijk der doden — een eenzame heerschappij zonder onderdanen die nog leefden. Zijn enige veroveringsdaad was Persephone, dochter van Demeter. Hij liet de aarde opensplijten en greep haar terwijl ze bloemen plukte. In de onderwereld heette hij ook Pluto: de Rijkmaker, want alle mineralen en edelstenen zijn van hem, diep in de aarde. Zijn koninkrijk kende vier rivieren: Styx (eed), Lethe (vergeetwater), Acheron (treursroom) en Phlegethon (vuurstroom). Eén druppel Lethewwater en je vergat je vorige leven volledig.',
+    words: [
+      { word: 'Pluto (planeet/dwergplaneet)', meaning: 'Vernoemd naar de god van de duisternis, want Pluto bevindt zich ver van de zon in het donkere uitgebied van ons stelsel.' },
+      { word: 'Plutonium', meaning: 'Element 94, vernoemd naar de planeet Pluto (net als uranium na Uranus en neptunium na Neptunus). Gevonden in 1940.' },
+      { word: 'Plutocratie', meaning: 'Heerschappij van de rijken — van Pluto als god van rijkdom (zijn naam betekent letterlijk "rijkmaker").' },
+      { word: 'Hades (begrip)', meaning: 'In veel westerse talen synoniem geworden voor "de hel" of "het dodenrijk", al was het Griekse Hades een neutrale verblijfplaats — niet per se een straf.' }
+    ]
+  },
+  {
+    greek: 'Persephone',
+    roman: 'Proserpina',
+    symbol: '🌺',
+    domain: 'Lente · Koningin der onderwereld · Vegetatie',
+    tags: ['onderwereld', 'natuur'],
+    attrs: { Attribuut: 'Granaatappel & toorts', 'Heilig dier': 'Hert & vlinder', 'Heilige boom': 'Graan & narcis', Woonplaats: 'Olympus & onderwereld (afwisselend)' },
+    painting: 'Dante Gabriel Rossetti — Proserpine (1874)',
+    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Dante_Gabriel_Rossetti_-_Proserpine_%281874%29.jpg/600px-Dante_Gabriel_Rossetti_-_Proserpine_%281874%29.jpg',
+    story: 'Persephone is de sleutel tot de seizoenen. Halverwege haar terugkeer uit de onderwereld openbaarde Hermes dat ze granaatappelzaden had gegeten — voedsel van de dood. Zes zaden: zes maanden per jaar bij Hades als koningin van de onderwereld. Zes maanden boven als dochter van Demeter. Telkens als ze afdaalt naar Hades, trekt Demeter haar groene mantel in en verwelkt de aarde. Telkens als Persephone opstijgt, bloeit alles opnieuw. Ze is de enige die vrijelijk tussen de levenden en de doden beweegt — en daarmee de meest machtige figuur in de cyclus van leven en dood.',
+    words: [
+      { word: 'Proserpine (literatuur)', meaning: 'Rossetti, Swinburne en talloze andere dichters zagen Proserpina als symbool voor verlangen, gevangenschap en cyclische wedergeboorte.' },
+      { word: 'Persefonisch', meaning: 'In filosofisch en psychologisch gebruik: het principe van afdaling en wederopkomst, zoals ook de psycholoog Jung Persephone gebruikte als archetype van initiatie.' },
+      { word: 'Pomegranate (granaatappel)', meaning: 'Het fruit is dankzij de mythe symbolisch voor dood, leven en dualiteit. Centraal in religieuze en artistieke beelding van de Renaissance tot nu.' }
+    ]
+  },
+  {
+    greek: 'Eros',
+    roman: 'Cupido',
+    symbol: '💘',
+    domain: 'Liefde · Verlangen · Aantrekkingskracht',
+    tags: ['liefde'],
+    attrs: { Attribuut: 'Gouden & loden pijlen', 'Heilig dier': 'Haas & roos', 'Heilige boom': 'Roos & palm', Woonplaats: 'Olympus' },
+    painting: 'William-Adolphe Bouguereau — L\'Amour et Psyché (1889)',
+    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/William-Adolphe_Bouguereau_%281825-1905%29_-_A_Young_Girl_Defending_Herself_against_Eros_%281880%29.jpg/600px-William-Adolphe_Bouguereau_%281825-1905%29_-_A_Young_Girl_Defending_Herself_against_Eros_%281880%29.jpg',
+    story: 'Cupido en Psyche is de mooiste liefdesgeschiedenis uit de oudheid. Aphrodite was jaloers op de schoonheid van de sterfelijke Psyche en stuurde haar zoon Eros om haar te doen verliefd worden op een monster. Maar Eros raakte zichzelf per ongeluk met zijn eigen pijl en werd smoorverliefd. Hij bezocht Psyche elke nacht in het donker, verbood haar zijn gezicht te zien. Haar nieuwsgierige zusters overtuigden haar om 's nachts een lamp te branden. Ze zag de mooiste god ooit — een druppel olie viel op zijn schouder. Hij vluchtte. Na hellevaarten van beproevingen door Aphrodite opgelegd, bereikten ze elkaar. Zeus maakte Psyche onsterfelijk. Het woord "psyche" in de psychologie stamt van haar naam.',
+    words: [
+      { word: 'Erotisch', meaning: 'Van het Griekse erotikos, afgeleid van Eros — betrekking hebbend op seksueel verlangen en begeerte.' },
+      { word: 'Psychologie / Psyche', meaning: 'De term "psyche" (ziel, geest) stamt van het personage Psyche; de wetenschap van de menselijke geest draagt zo indirect haar naam.' },
+      { word: 'Cupide (muziek)', meaning: 'Cupido\'s pijl als metafoor voor plotselinge verliefdheid is alomtegenwoordig in westerse poëzie, muziek en kunst — van Dante tot Taylor Swift.' }
+    ]
+  },
+  {
+    greek: 'Nike',
+    roman: 'Victoria',
+    symbol: '🏆',
+    domain: 'Overwinning · Roem · Snelheid',
+    tags: ['oorlog', 'macht'],
+    attrs: { Attribuut: 'Gevleugelde sandalen & lauwerkrans', 'Heilig dier': 'Adelaar', 'Heilige boom': 'Palm', Woonplaats: 'Olympus' },
+    painting: 'Winged Victory of Samothrace (ca. 200 v.Chr.) — Louvre',
+    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Nic%C3%A9phore_Ni%C3%A9pce_Mus%C3%A9e_Nic%C3%A9phore_Ni%C3%A9pce_-_Winged_Victory_-_1024.jpg/600px-Nic%C3%A9phore_Ni%C3%A9pce_Mus%C3%A9e_Nic%C3%A9phore_Ni%C3%A9pce_-_Winged_Victory_-_1024.jpg',
+    story: 'Nike is de gevleugelde godin die boven slagvelden en stadions zweeft en de overwinning schenkt aan wie zij kiest. Tijdens de Titanomachie was ze de boodschapper van Zeus die zijn overwinning aankondigde. Ze zweeft nooit ver van Zeus\' troon, gereed om de lauwerkrans te brengen. Het beroemdste beeld van haar — de Gevleugelde Overwinning van Samothrace, nu in het Louvre — stond op de boeg van een schip: Nike die aankomt met het nieuws van een zeeslag gewonnen. Haar lichaam ontbreekt het hoofd — maar twee millennia later heeft geen ander beeld meer kracht.',
+    words: [
+      { word: 'Nike (sportmerk)', meaning: 'Het sportmerk Nike (1971) koos bewust de naam van de overwinningsgodin. Het logo (de "swoosh") verbeeldt haar vleugel.' },
+      { word: 'Victory / Victorie', meaning: 'Direct van de Latijnse Victoria; "V for Victory", vlagvertoon, overwinningsparade — allemaal in haar naam.' },
+      { word: 'Nikkel', meaning: 'Niet van Nike, maar curieus: in Duits "Nickel" (koboldkoper), maar de chemische verbinding met overwinning speelde mee in popularisering van de naam.' }
+    ]
+  },
+  {
+    greek: 'Pan',
+    roman: 'Faunus',
+    symbol: '🎵',
+    domain: 'Weiden · Herders · Wilde natuur · Muziek',
+    tags: ['natuur'],
+    attrs: { Attribuut: 'Panfluit (syrinx)', 'Heilig dier': 'Geit', 'Heilige boom': 'Den & varen', Woonplaats: 'Arcadië' },
+    painting: 'Arnold Böcklin — Pan im Schilf (1857)',
+    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Arnold_B%C3%B6cklin_-_Pan_im_Schilf.jpg/800px-Arnold_B%C3%B6cklin_-_Pan_im_Schilf.jpg',
+    story: 'Pan verloor zijn hart aan de beeldschone nimf Syrinx. Ze vluchtte in afschuw voor zijn geitenbenen en hoorns. Aan de oever van een rivier bad ze tot de riviernimfen om hulp — en veranderde in een bos riet net voordat Pan haar greep. Zijn handen sloten zich om trilend riet. Zijn zucht door het riet klonk als muziek. Ontroerd door de klagende toon sneed hij de rietstengels van ongelijke lengte en bond ze samen: de panfluit. Sindsdien bespeelt Pan zijn instrument eenzaam op de heuvels van Arcadië — de echo van een niet verwezenlijkte liefde. In diezelfde velden kon hij ook plotselinge blinde angst zaaien die herders en legers deed vluchten.',
+    words: [
+      { word: 'Paniek', meaning: 'Van het Griekse panikon deima, "de angst van Pan" — de plotselinge, irrationele angst die Pan kon opwekken in rust. Zijn naam leeft voort in elk moment van massahysterie.' },
+      { word: 'Panfluit / Panpijp', meaning: 'Het instrument dat Pan schiep uit riet (de nimf Syrinx) draagt zijn naam; de wetenschappelijke naam voor het instrument is syrinx, ook van de mythe.' },
+      { word: 'Arcadisch', meaning: 'Een idyllische, pastorale omgeving — van Arcadië, Pans thuisland in Griekenland, dat in de westerse literatuur synoniem werd voor utopisch landelijk geluk.' }
+    ]
+  },
+  {
+    greek: 'Tyche',
+    roman: 'Fortuna',
+    symbol: '🎲',
+    domain: 'Geluk · Fortuin · Toeval · Lot',
+    tags: ['macht'],
+    attrs: { Attribuut: 'Wiel & hoorn des overvloeds', 'Heilig dier': 'Cornucopia', 'Heilige boom': 'Olijf', Woonplaats: 'Overal' },
+    painting: 'Jan de Bray — Allegory of Fortune (ca. 1671)',
+    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Baldung_Grien_-_The_Three_Graces_-_WGA01186.jpg/600px-Baldung_Grien_-_The_Three_Graces_-_WGA01186.jpg',
+    story: 'Fortuna dreef haar wiel en bracht mensen op naar de hoogste rijkdom en roem — om ze daarna willekeurig te laten vallen. Keizers, filosofen en dichters worstelden met haar onvoorspelbaarheid. Boëthius, een Romeins staatsman die wachtte op zijn executie, schreef zijn Troost van de Filosofie deels als dialoog met Fortuna: zij legt uit dat haar natuur is te veranderen, dat vastgehouden geluk geen echt geluk is. De middeleeuwse Rota Fortunae (Rad van Fortuna) werd een centraal beeld in literatuur, van Dante tot Shakespeare. Iedereen kan omhoog — en omlaag.',
+    words: [
+      { word: 'Fortuin', meaning: 'Rijkdom én lot — het Nederlandse woord omvat beide betekenissen, rechtstreeks van Fortuna.' },
+      { word: 'Fortuinlijk / Fortunate', meaning: 'Gelukkig, begunstigd door toeval — direct van Fortuna\'s gunst.' },
+      { word: 'Kans / Chance', meaning: 'Het Frans "chance" stamt via Latijn cadentia (val van dobbelstenen) van dezelfde Fortuna-cultus.' },
+      { word: 'Rota Fortunae', meaning: 'Het "Rad van Fortuna" is een terugkerend beeld in westerse cultuur — van Boëthius tot het tv-programma "Rad van Fortuin".' }
+    ]
+  }
+];
+
+// ── Filter categories
+const FILTER_TAGS = {
+  all: () => true,
+  'olympiërs': g => g.tags.includes('olympiërs'),
+  'liefde': g => g.tags.includes('liefde'),
+  'oorlog': g => g.tags.includes('oorlog'),
+  'natuur': g => g.tags.includes('natuur'),
+  'kennis': g => g.tags.includes('kennis'),
+  'onderwereld': g => g.tags.includes('onderwereld'),
+};
+
+let activeFilter = 'all';
+let searchQuery = '';
+let currentGod = null;
+
+// ── Fallback colors per god
+const FALLBACK_COLORS = {
+  'Zeus': '#3a5f8a', 'Hera': '#7a3a6a', 'Poseidon': '#1a6a7a',
+  'Demeter': '#5a7a2a', 'Athena': '#3a6a5a', 'Apollo': '#8a7a1a',
+  'Artemis': '#3a5a7a', 'Ares': '#8a2a2a', 'Aphrodite': '#8a3a5a',
+  'Hephaestus': '#8a4a1a', 'Hermes': '#5a5a8a', 'Dionysus': '#5a2a6a',
+  'Hades': '#2a2a4a', 'Persephone': '#5a7a4a', 'Eros': '#8a3a4a',
+  'Nike': '#7a6a1a', 'Pan': '#3a6a3a', 'Tyche': '#6a5a2a',
+};
+
+function getFilteredGods() {
+  return GODS.filter(g => {
+    const matchesFilter = FILTER_TAGS[activeFilter](g);
+    if (!matchesFilter) return false;
+    if (!searchQuery) return true;
+    const q = searchQuery.toLowerCase();
+    return (
+      g.greek.toLowerCase().includes(q) ||
+      g.roman.toLowerCase().includes(q) ||
+      g.domain.toLowerCase().includes(q) ||
+      g.tags.some(t => t.includes(q))
+    );
+  });
+}
+
+function renderFallback(god, large = false) {
+  const color = FALLBACK_COLORS[god.greek] || '#3a3a5a';
+  const size = large ? '80px' : '52px';
+  return `
+    <div class="${large ? 'modal-hero-fallback' : 'card-fallback'}" style="background: linear-gradient(135deg, ${color}cc, ${color}44);">
+      <div class="symbol" style="font-size:${size}">${god.symbol}</div>
+      <div class="fb-name">${god.greek.toUpperCase()} · ${god.roman.toUpperCase()}</div>
+    </div>`;
+}
+
+function renderGrid() {
+  const gods = getFilteredGods();
+  const grid = document.getElementById('grid');
+  const countBar = document.getElementById('countBar');
+  countBar.textContent = gods.length === GODS.length
+    ? `${GODS.length} goden`
+    : `${gods.length} van ${GODS.length} goden`;
+
+  if (gods.length === 0) {
+    grid.innerHTML = `<div class="empty"><div class="empty-icon">🏛️</div>Geen goden gevonden voor "${searchQuery}"</div>`;
+    return;
+  }
+
+  grid.innerHTML = gods.map((g, i) => {
+    const color = FALLBACK_COLORS[g.greek] || '#3a3a5a';
+    return `
+    <div class="card" data-id="${g.greek}" style="animation-delay:${i * 0.04}s">
+      <div class="card-img-wrap">
+        <img
+          src="${g.imageUrl}"
+          alt="Schilderij van ${g.greek}"
+          loading="lazy"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+        >
+        <div style="display:none;width:100%;height:100%;background:linear-gradient(135deg,${color}cc,${color}44);align-items:center;justify-content:center;flex-direction:column;gap:8px">
+          <div style="font-size:52px">${g.symbol}</div>
+          <div style="font-size:10px;color:rgba(232,224,208,0.4);letter-spacing:0.1em">${g.greek.toUpperCase()}</div>
+        </div>
+        <div class="card-gradient"></div>
+        <div class="card-badge">${g.roman !== g.greek ? g.roman : 'Apollo'}</div>
+      </div>
+      <div class="card-body">
+        <div class="card-names">
+          <div class="greek-name">${g.greek}</div>
+          ${g.roman !== g.greek ? `<div class="roman-name">= ${g.roman}</div>` : '<div class="roman-name">Zelfde naam</div>'}
+        </div>
+        <div class="card-domain">${g.domain}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Bind click events
+  grid.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('click', () => {
+      const id = card.dataset.id;
+      openModal(GODS.find(g => g.greek === id));
+    });
+  });
+}
+
+function openModal(god) {
+  currentGod = god;
+  const overlay = document.getElementById('modalOverlay');
+  const modal = document.getElementById('modal');
+  const modalCard = document.getElementById('modalCard');
+
+  const attrHtml = Object.entries(god.attrs).map(([k, v]) => `
+    <div class="attr-item">
+      <div class="attr-label">${k}</div>
+      <div class="attr-value">${v}</div>
+    </div>`).join('');
+
+  const wordsHtml = god.words.map(w => `
+    <div class="word-card">
+      <div class="word">${w.word}</div>
+      <div class="meaning">${w.meaning}</div>
+    </div>`).join('');
+
+  const isSameName = god.greek === god.roman;
+  const romanPart = isSameName
+    ? '<span class="roman" style="-webkit-text-fill-color:var(--gold-dim);color:var(--gold-dim);font-size:14px">(zelfde Griekse & Romeinse naam)</span>'
+    : `<span class="slash">/</span><span class="roman">${god.roman}</span>`;
+
+  const color = FALLBACK_COLORS[god.greek] || '#3a3a5a';
+
+  modalCard.innerHTML = `
+    <div class="modal-hero">
+      <img
+        src="${god.imageUrl}"
+        alt="${god.painting}"
+        onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+      >
+      <div style="display:none;width:100%;height:100%;background:linear-gradient(135deg,${color}dd,${color}55);align-items:center;justify-content:center;flex-direction:column;gap:12px">
+        <div style="font-size:80px">${god.symbol}</div>
+        <div style="font-size:12px;color:rgba(232,224,208,0.5);letter-spacing:0.12em">${god.greek.toUpperCase()} · ${god.roman.toUpperCase()}</div>
+      </div>
+      <div class="modal-hero-gradient"></div>
+      <div class="modal-painting-credit">${god.painting}</div>
+      <button class="modal-close" id="modalClose" aria-label="Sluiten">×</button>
+    </div>
+
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-symbol">${god.symbol}</div>
+        <div class="modal-names">
+          <span class="greek">${god.greek}</span>
+          ${romanPart}
+        </div>
+        <div class="modal-tag-row">
+          ${god.tags.map(t => `<span class="modal-tag">${t}</span>`).join('')}
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-section-title">Domein</div>
+        <p class="modal-story" style="font-size:15px;font-weight:500;color:var(--gold-light)">${god.domain}</p>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-section-title">Attributen</div>
+        <div class="attrs">${attrHtml}</div>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-section-title">Beroemdste verhaal</div>
+        <p class="modal-story">${god.story}</p>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-section-title">Westerse woorden & nalatenschap</div>
+        <div class="word-list">${wordsHtml}</div>
+      </div>
+
+      <div class="scroll-hint">▲ Scroll omhoog voor het schilderij</div>
+    </div>`;
+
+  overlay.classList.add('open');
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  modal.scrollTop = 0;
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.getElementById('modal').classList.remove('open');
+  document.body.style.overflow = '';
+  currentGod = null;
+}
+
+// ── Events
+document.getElementById('modalOverlay').addEventListener('click', closeModal);
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+document.getElementById('filterBar').addEventListener('click', e => {
+  const chip = e.target.closest('.filter-chip');
+  if (!chip) return;
+  activeFilter = chip.dataset.filter;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  renderGrid();
+});
+
+let searchTimeout;
+document.getElementById('searchInput').addEventListener('input', e => {
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(() => {
+    searchQuery = e.target.value.trim();
+    renderGrid();
+  }, 200);
+});
+
+// ── Swipe down to close modal
+let touchStartY = 0;
+document.getElementById('modal').addEventListener('touchstart', e => {
+  touchStartY = e.touches[0].clientY;
+}, { passive: true });
+document.getElementById('modal').addEventListener('touchend', e => {
+  const delta = e.changedTouches[0].clientY - touchStartY;
+  const modal = document.getElementById('modal');
+  if (delta > 80 && modal.scrollTop < 10) closeModal();
+}, { passive: true });
+
+// ── Init
+renderGrid();
+</script>
+</body>
+</html>
